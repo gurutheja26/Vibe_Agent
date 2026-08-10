@@ -154,10 +154,13 @@ INDEX_HTML = """
   body { background:#0d1117; color:#c9d1d9; font-family: -apple-system, Segoe UI, sans-serif; margin:0; padding:2rem; }
   h1 { font-size:1.3rem; margin-bottom:0.25rem; }
   .subtitle { color:#8b949e; font-size:0.85rem; margin-bottom:1.5rem; }
-  .provider-bar { display:flex; gap:1.5rem; flex-wrap:wrap; background:#161b22; border:1px solid #30363d;
+  .provider-bar { display:flex; gap:1.75rem; flex-wrap:wrap; background:#161b22; border:1px solid #30363d;
     border-radius:6px; padding:0.75rem 1rem; margin-bottom:1.5rem; font-size:0.85rem; }
   .provider-bar span.k { color:#8b949e; }
   .provider-bar span.v { color:#58a6ff; font-weight:600; }
+  .hint { color:#6e7681; font-weight:normal; font-size:0.78rem; }
+  .provider-bar .hint { display:block; margin-top:0.15rem; max-width:220px; }
+  label .hint { margin-left:0.3rem; }
   form { display:flex; flex-direction:column; gap:0.9rem; max-width:640px; }
   label { font-size:0.85rem; color:#8b949e; margin-bottom:0.3rem; display:block; }
   textarea, input {
@@ -172,7 +175,8 @@ INDEX_HTML = """
     font-size:0.9rem; cursor:pointer; align-self:flex-start;
   }
   button:disabled { background:#30363d; cursor:not-allowed; }
-  #status { font-size:0.85rem; margin:0.75rem 0; color:#8b949e; }
+  #status { font-size:0.85rem; margin:0.75rem 0 0.15rem; color:#8b949e; }
+  #status-legend { margin-bottom:0.5rem; }
   #output {
     background:#010409; border:1px solid #30363d; border-radius:6px; padding:1rem;
     font-family: 'Cascadia Code', Consolas, monospace; font-size:0.82rem; white-space:pre-wrap;
@@ -186,35 +190,48 @@ INDEX_HTML = """
   <div class="subtitle">plan &rarr; act &rarr; observe, in your browser</div>
 
   <div class="provider-bar">
-    <div><span class="k">provider:</span> <span class="v">{{ provider.provider }}</span></div>
-    <div><span class="k">model:</span> <span class="v">{{ provider.model }}</span></div>
-    <div><span class="k">base_url:</span> <span class="v">{{ provider.base_url }}</span></div>
-    <div><span class="k">api_key:</span> <span class="v">{{ provider.api_key }}</span></div>
+    <div>
+      <span class="k">provider:</span> <span class="v">{{ provider.provider }}</span>
+      <span class="hint">(which LLM backend the agent talks to)</span>
+    </div>
+    <div>
+      <span class="k">model:</span> <span class="v">{{ provider.model }}</span>
+      <span class="hint">(the specific model that backend will run)</span>
+    </div>
+    <div>
+      <span class="k">base_url:</span> <span class="v">{{ provider.base_url }}</span>
+      <span class="hint">(API endpoint the provider sends requests to)</span>
+    </div>
+    <div>
+      <span class="k">api_key:</span> <span class="v">{{ provider.api_key }}</span>
+      <span class="hint">(credential configured? never shown, just set/not set)</span>
+    </div>
   </div>
 
   <form id="run-form">
     <div>
-      <label for="task">Task</label>
+      <label for="task">Task <span class="hint">(what you want the agent to build or fix, in plain English)</span></label>
       <textarea id="task" required placeholder="Describe what you want the agent to build or fix..."></textarea>
     </div>
     <div class="row">
       <div>
-        <label for="workdir">Workdir</label>
+        <label for="workdir">Workdir <span class="hint">(project folder the agent is sandboxed to -- it can only read/write inside here)</span></label>
         <input id="workdir" value="./scratch" required>
       </div>
       <div>
-        <label for="max_iterations">Max iterations</label>
+        <label for="max_iterations">Max iterations <span class="hint">(safety cap: agent stops after this many plan-act-observe cycles even if unfinished)</span></label>
         <input id="max_iterations" type="number" value="15" min="1" max="100">
       </div>
     </div>
     <div>
-      <label for="until_tests_pass">Test gate command (optional)</label>
+      <label for="until_tests_pass">Test gate command <span class="hint">(optional -- e.g. pytest; must actually exit 0 before the agent can call the task done, instead of trusting its own claim)</span></label>
       <input id="until_tests_pass" placeholder="e.g. python -m pytest -q">
     </div>
     <button id="run-btn" type="submit">Run</button>
   </form>
 
   <div id="status"></div>
+  <div class="hint" id="status-legend">(exit code 0 = success; non-zero = stopped without verified success, e.g. hit the iteration cap or crashed)</div>
   <div id="error"></div>
   <div id="output"></div>
 
