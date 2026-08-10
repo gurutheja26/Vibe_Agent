@@ -1,0 +1,12 @@
+# Core deps (always required).
+# No third-party runtime deps beyond the provider SDKs below.
+
+# Provider SDKs -- install only the one(s) you need. AGENT_LLM_PROVIDER
+# selects which is used at runtime; the others don't need to be installed.
+
+# anthropic>=0.40.0            # AGENT_LLM_PROVIDER=anthropic
+# openai>=1.50.0                # AGENT_LLM_PROVIDER=openai | ollama | openai_compatible
+# google-genai>=0.3.0            # AGENT_LLM_PROVIDER=gemini
+
+# To install everything at once:
+#   pip install anthropic openai google-genai

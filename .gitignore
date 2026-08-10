@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+_local_demo/
+_smoke_test_workdir/
