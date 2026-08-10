@@ -3,3 +3,4 @@ __pycache__/
 .env
 _local_demo/
 _smoke_test_workdir/
+_webui_demo/

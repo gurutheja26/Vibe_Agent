@@ -25,10 +25,13 @@ from tools import Sandbox, TOOL_SCHEMAS, execute_tool
 # Model output can contain arbitrary Unicode (curly quotes, box-drawing
 # characters, emoji) regardless of the terminal's default codepage (e.g.
 # cp1252 on Windows). Re-encode streams so printing that text never crashes
-# the loop.
+# the loop. Force line buffering too: Python block-buffers stdout whenever
+# it isn't a TTY (e.g. piped into a subprocess by webapp.py), which would
+# otherwise silently delay every "live" print until the internal buffer
+# fills or the process exits.
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
-        _stream.reconfigure(encoding="utf-8", errors="replace")
+        _stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
 SYSTEM_PROMPT = """\
 You are an autonomous coding agent working inside a sandboxed project directory.

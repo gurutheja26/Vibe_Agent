@@ -10,3 +10,7 @@
 
 # To install everything at once:
 #   pip install anthropic openai google-genai
+
+# Optional: only needed to run the local web UI (webapp.py). The CLI
+# (agent.py) has no dependency on it.
+# flask>=3.0.0
