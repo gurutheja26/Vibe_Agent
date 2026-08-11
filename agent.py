@@ -96,30 +96,37 @@ def load_task(args: argparse.Namespace) -> str:
 def ensure_git_repo(workdir: Path) -> None:
     if (workdir / ".git").is_dir():
         return
-    result = subprocess.run(["git", "init"], cwd=workdir, capture_output=True, text=True)
+    try:
+        result = subprocess.run(["git", "init"], cwd=workdir, capture_output=True, text=True)
+    except FileNotFoundError:
+        print("warning: 'git' is not installed -- checkpoint commits will be skipped.", file=sys.stderr)
+        return
     if result.returncode != 0:
         print(f"warning: 'git init' failed: {result.stderr.strip()}", file=sys.stderr)
 
 
 def git_commit(workdir: Path, message: str) -> str | None:
     """Stage and commit all changes. Returns the short commit hash, or None
-    if there was nothing to commit or git failed.
+    if there was nothing to commit, git is unavailable, or git failed.
     """
-    subprocess.run(["git", "add", "-A"], cwd=workdir, capture_output=True, text=True)
-    result = subprocess.run(["git", "commit", "-m", message], cwd=workdir, capture_output=True, text=True)
-
-    if result.returncode != 0 and "Please tell me who you are" in result.stderr:
-        subprocess.run(
-            ["git", "config", "user.email", "vibe-agent@local"], cwd=workdir, capture_output=True, text=True
-        )
-        subprocess.run(["git", "config", "user.name", "vibe-agent"], cwd=workdir, capture_output=True, text=True)
+    try:
+        subprocess.run(["git", "add", "-A"], cwd=workdir, capture_output=True, text=True)
         result = subprocess.run(["git", "commit", "-m", message], cwd=workdir, capture_output=True, text=True)
 
-    if result.returncode != 0:
-        return None
+        if result.returncode != 0 and "Please tell me who you are" in result.stderr:
+            subprocess.run(
+                ["git", "config", "user.email", "vibe-agent@local"], cwd=workdir, capture_output=True, text=True
+            )
+            subprocess.run(["git", "config", "user.name", "vibe-agent"], cwd=workdir, capture_output=True, text=True)
+            result = subprocess.run(["git", "commit", "-m", message], cwd=workdir, capture_output=True, text=True)
 
-    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=workdir, capture_output=True, text=True)
-    return rev.stdout.strip() if rev.returncode == 0 else None
+        if result.returncode != 0:
+            return None
+
+        rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=workdir, capture_output=True, text=True)
+        return rev.stdout.strip() if rev.returncode == 0 else None
+    except FileNotFoundError:
+        return None
 
 
 def generate_with_retry(
