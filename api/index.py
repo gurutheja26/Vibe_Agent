@@ -113,7 +113,7 @@ INDEX_HTML = """
 <html>
 <head>
 <meta charset="utf-8">
-<title>vibe-agent (hosted)</title>
+<title>vibe-agent</title>
 <style>
   :root { color-scheme: light; --purple:#7c3aed; --pink:#ec4899; --teal:#06b6d4; --amber:#f59e0b; --ink:#2c2a3d; }
   * { box-sizing: border-box; }
@@ -150,7 +150,7 @@ INDEX_HTML = """
 </head>
 <body>
   <div class="card">
-    <h1>VIBE-AGENT (hosted)</h1>
+    <h1>VIBE-AGENT</h1>
     {% if provider.auth == "enabled" %}
     <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
       <button type="submit" style="padding:.35rem 1rem; font-size:.7rem; background:#f3edff; color:#7c3aed; box-shadow:none; float:right;">Log out</button>
@@ -170,8 +170,6 @@ INDEX_HTML = """
     <form id="f">
       <label>Task</label>
       <textarea id="task" required placeholder="Describe what you want the agent to build or fix..."></textarea>
-      <label>Test gate command (optional)</label>
-      <input id="gate" placeholder="e.g. pytest -q">
       <button id="btn" type="submit">Run</button>
     </form>
     <div id="status"></div>
@@ -193,7 +191,6 @@ f.addEventListener('submit', async (e) => {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         task: document.getElementById('task').value,
-        until_tests_pass: document.getElementById('gate').value,
       }),
     });
     const data = await res.json();
