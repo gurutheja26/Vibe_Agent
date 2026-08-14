@@ -23,12 +23,14 @@ from typing import Any
 
 from flask import Flask, Response, jsonify, render_template_string, request
 
-from auth import require_auth
+from auth import get_secret_key, register_login_routes, require_auth
 
 BASE_DIR = Path(__file__).resolve().parent
 AGENT_SCRIPT = BASE_DIR / "agent.py"
 
 app = Flask(__name__)
+app.secret_key = get_secret_key()
+register_login_routes(app)
 
 _runs_lock = threading.Lock()
 _runs: dict[str, dict[str, Any]] = {}
@@ -49,12 +51,13 @@ def _reader_thread(run_id: str, proc: subprocess.Popen) -> None:
             _active_run_id = None
 
 
-def _provider_summary() -> dict[str, str]:
+def _provider_summary() -> dict[str, Any]:
     return {
         "provider": os.environ.get("AGENT_LLM_PROVIDER", "(not set)"),
         "model": os.environ.get("AGENT_LLM_MODEL", "(not set)"),
         "base_url": os.environ.get("AGENT_LLM_BASE_URL", "(default)"),
         "api_key": "set" if os.environ.get("AGENT_LLM_API_KEY") else "not set",
+        "auth_enabled": bool(os.environ.get("AGENT_UI_PASSWORD")),
     }
 
 
@@ -333,6 +336,11 @@ INDEX_HTML = """
     <div class="nameplate">
       <h1><span class="power-led"></span>VIBE-AGENT</h1>
       <div class="subtitle">PLAN &rarr; ACT &rarr; OBSERVE, IN YOUR BROWSER</div>
+      {% if provider.auth_enabled %}
+      <form method="post" action="{{ url_for('logout') }}" style="margin-top:0.6rem;">
+        <button type="submit" style="padding:0.3rem 0.9rem; font-size:0.68rem; box-shadow:none; background:#f3edff; color:#7c3aed;">Log out</button>
+      </form>
+      {% endif %}
     </div>
 
     <div class="provider-bar">

@@ -39,11 +39,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from flask import Flask, jsonify, render_template_string, request
 
 from agent import ensure_git_repo, run_agent_loop
-from auth import require_auth
+from auth import get_secret_key, register_login_routes, require_auth
 from providers import LLMProviderError, MissingDependencyError, get_provider
 from tools import Sandbox
 
 app = Flask(__name__)
+app.secret_key = get_secret_key()
+register_login_routes(app)
 
 _ITER_CAP = int(os.environ.get("AGENT_MAX_ITERATIONS_CAP", "6"))
 
@@ -149,6 +151,11 @@ INDEX_HTML = """
 <body>
   <div class="card">
     <h1>VIBE-AGENT (hosted)</h1>
+    {% if provider.auth == "enabled" %}
+    <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
+      <button type="submit" style="padding:.35rem 1rem; font-size:.7rem; background:#f3edff; color:#7c3aed; box-shadow:none; float:right;">Log out</button>
+    </form>
+    {% endif %}
     <div class="banner">
       Hosted mode runs synchronously and returns the full log when the run finishes --
       no live streaming, and iterations are capped at {{ iter_cap }} per request.
